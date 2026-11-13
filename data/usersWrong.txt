@@ -1,0 +1,9 @@
+1;Ana;Pop
+2;Mihai;Ionescu
+abc;Maria;Radu
+3;ion;Vasile
+4;Elena
+1;Andrei;Dan
+5;Vlad;Popa;extra
+-5;Radu;Pop
+6;Diana;Muresan

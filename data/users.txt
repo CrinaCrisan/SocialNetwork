@@ -1,0 +1,7 @@
+1;Ana;Popescu
+3;Eduard;Mihai
+4;Lorena;Lazar
+5;George;Pop
+6;Clara;Vas
+7;Ana;Chirila
+8;Cristina;Vasile
