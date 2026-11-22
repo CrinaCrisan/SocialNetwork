@@ -55,6 +55,8 @@ public class Main {
             ui.run();
         } catch (RepositoryException | ServiceException | UnsupportedOperationException e) {
             System.out.println("App can't start: " + e.getMessage());
+            if (e.getCause() != null)
+                System.out.println("Cause: " + e.getCause().getMessage());
         }
     }
 
@@ -77,6 +79,7 @@ public class Main {
         return properties;
     }
 
+
     /**
      * Finds the friendships that refer to a user that doesn't exist
      * (for example after the friendships file was edited by hand).
@@ -90,8 +93,8 @@ public class Main {
     private static List<String> findOrphanFriendships(Repository<Long, User> users,
                                                       Repository<Pair, Friendship> friendships) {
         return friendships.findAll().stream()
-                .filter(f -> users.findOne(f.getIdUser1()) == null
-                        || users.findOne(f.getIdUser2()) == null)
+                .filter(f -> users.findOne(f.getIdUser1()).isEmpty()
+                        || users.findOne(f.getIdUser2()).isEmpty())
                 .map(Friendship::getId)
                 .map(id -> "friendship " + id + " refers to a user that doesn't exist, ignored")
                 .collect(Collectors.toList());

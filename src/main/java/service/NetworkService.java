@@ -55,13 +55,14 @@ public class NetworkService {
      * @throws ServiceException if the user doesn't exist
      */
     public User removeUser(Long id) {
-        verifyUser(id);
+        User user = verifyUser(id);
         List<Pair> friendshipsToDelete = friendships.findAll().stream()
                 .filter(f->f.involves(id))
                 .map(Friendship::getId)
                 .collect(Collectors.toList());
         friendshipsToDelete.forEach(friendships::delete);
-        return users.delete(id);
+        users.delete(id);
+        return user;
     }
 
     /**
@@ -117,7 +118,7 @@ public class NetworkService {
         verifyUser(id1);
         verifyUser(id2);
         Friendship f = new Friendship(id1, id2, LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
-        if (friendships.save(f) != null) {
+        if (friendships.save(f).isPresent()) {
             throw new ServiceException("They are already friends");
         }
     }
@@ -130,7 +131,7 @@ public class NetworkService {
      * @throws ServiceException if they are not friends
      */
     public void removeFriendship(Long id1, Long id2) {
-        Optional.ofNullable(friendships.delete(Friendship.createId(id1, id2)))
+        friendships.delete(Friendship.createId(id1, id2))
                 .orElseThrow(() -> new ServiceException("They are not friends"));
     }
 
@@ -206,6 +207,6 @@ public class NetworkService {
      * @return the user, or an empty {@code Optional} if he doesn't exist
      */
     private Optional<User> findUser(Long id){
-        return Optional.ofNullable(users.findOne(id));
+        return users.findOne(id);
     }
 }

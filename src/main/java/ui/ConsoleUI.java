@@ -123,7 +123,8 @@ public class ConsoleUI {
     /** Prints all users. */
     public void printUsers(){
         System.out.println("Users:");
-        service.getUsers().forEach(System.out::println);
+        service.getUsers().forEach(u ->
+                System.out.println("(id: " +u.getId() + ") " + u.getFirstName() + " " + u.getLastName()));
     }
 
     /** Prints all friendships. */
