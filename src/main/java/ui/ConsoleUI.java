@@ -8,7 +8,9 @@ import repository.RepositoryException;
 import service.NetworkService;
 import service.ServiceException;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Scanner;
 import java.util.function.Predicate;
 
@@ -53,6 +55,8 @@ public class ConsoleUI {
                     case "9" : printFriends(); break;
                     case "10" : searchUsersWithFriends(); break;
                     case "11" : searchByLastNameOrFewFriends(); break;
+                    case "12": updateUser(); break;
+                    case "13": updateFriendship(); break;
                     default : System.out.println("Invalid option");
                 }
             }catch (ValidationException e){
@@ -81,6 +85,8 @@ public class ConsoleUI {
         System.out.println("9. Friends of a user");
         System.out.println("10. Search users with friends by first name prefix");
         System.out.println("11. Search users by last name or with less than N friends");
+        System.out.println("12. Update user");
+        System.out.println("13. Update friendship");
         System.out.println("0. Exit");
         System.out.print("Option: ");
     }
@@ -190,5 +196,26 @@ public class ConsoleUI {
                 .or(UserCriteria.hasAtLeastFriends(friendships, number).negate());
         System.out.println("Users found: ");
         service.findUsers(criteria).forEach(System.out::println);
+    }
+
+    /** Reads an id and the new names, then updates the user with that id. */
+    public void updateUser(){
+        Long id = readNumber("Id: ");
+        System.out.print("New first name: ");
+        String firstName = scanner.nextLine().trim();
+        System.out.print("New last name: ");
+        String lastName = scanner.nextLine().trim();
+        User u = service.updateUser(id, firstName, lastName);
+        System.out.println("Updated: "+u);
+    }
+
+
+    public void updateFriendship(){
+        Long id1 = readNumber("Id1: ");
+        Long id2 = readNumber("Id2: ");
+        System.out.print("New date (yyyy-MM-ddTHH:mm:ss): ");
+        LocalDateTime date = LocalDateTime.parse(scanner.nextLine().trim());
+        Friendship f = service.updateFriendship(id1, id2, date);
+        System.out.println("Updated: "+f);
     }
 }

@@ -6,6 +6,7 @@ import domain.Pair;
 import domain.User;
 import repository.Repository;
 
+import javax.swing.plaf.basic.BasicInternalFrameUI;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -64,6 +65,29 @@ public class NetworkService {
         users.delete(id);
         return user;
     }
+
+
+    /**
+     * Updates the names of an existing user.
+     *
+     * @param id        the id of the user to update
+     * @param firstName the new first name
+     * @param lastName  the new last name
+     * @return the updated user
+     * @throws ServiceException                      if the user doesn't exist
+     * @throws domain.validators.ValidationException if the new names are invalid
+     */
+    public User updateUser(Long id, String firstName, String lastName){
+        verifyUser(id);
+        User updated = new User(firstName, lastName);
+        updated.setId(id);
+        if(users.update(updated).isPresent()){
+            throw new ServiceException("User doesn't exist");
+        }
+        return updated;
+    }
+
+
 
     /**
      * Returns all users.
@@ -134,6 +158,35 @@ public class NetworkService {
         friendships.delete(Friendship.createId(id1, id2))
                 .orElseThrow(() -> new ServiceException("They are not friends"));
     }
+
+
+
+    /**
+     * Changes the date of an existing friendship.
+     *
+     * @param id1     the id of the first user
+     * @param id2     the id of the second user
+     * @param newDate the new date of the friendship
+     * @return the updated friendship
+     * @throws IllegalArgumentException              if {@code newDate} is null
+     * @throws ServiceException                      if they are not friends
+     * @throws domain.validators.ValidationException if the friendship is invalid
+     */
+    public Friendship updateFriendship(Long id1, Long id2, LocalDateTime newDate){
+        if(newDate == null){
+            throw new IllegalArgumentException("Date can't be null");
+        }
+        Friendship updated = new Friendship (id1, id2, newDate.truncatedTo(ChronoUnit.SECONDS));
+        if(friendships.update(updated).isPresent()){
+            throw new ServiceException("They are not friends");
+        }
+        return updated;
+    }
+
+
+
+
+
 
     /**
      * Returns all friendships.
