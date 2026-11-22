@@ -2,8 +2,10 @@ package repository;
 
 import domain.Entity;
 
+import java.awt.desktop.OpenFilesEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -18,9 +20,9 @@ public interface Repository <ID, E extends Entity<ID>>{
      * Finds an entity by id.
      *
      * @param id the id to search for
-     * @return the entity, or  {@code null} if it doesn't exist
+     * @return an Optional with the entity, or  @return an empty Optional if it doesn't exist
      */
-    E findOne(ID id);
+    Optional<E> findOne(ID id);
 
 
     /**
@@ -52,34 +54,33 @@ public interface Repository <ID, E extends Entity<ID>>{
      * Validates and saves an entity.
      *
      * @param entity the entity to save
-     * @return {@code null} if the entity was saved, or the given entity
-     *         if one with the same id already exists
+     * @return an Optional with the entity, or an empty Optional if it doesn't exist.
      * @throws IllegalArgumentException              if {@code entity} is null
      * @throws domain.validators.ValidationException if the entity is not valid
      * @throws RepositoryException                   if the data can't be stored
      */
-    E save(E entity);
+    Optional<E> save(E entity);
 
 
     /**
      * Deletes an entity by id.
      *
      * @param id the id of the entity to delete
-     * @return the removed entity, or {@code null} if it didn't exist
+     * @return an Optional with the removed entity, or @return an empty Optional if it didn't exist
      * @throws IllegalArgumentException if {@code id} is null
      * @throws RepositoryException      if the data can't be stored
      */
-    E delete(ID id);
+    Optional<E> delete(ID id);
 
     /**
      * Validates and updates an existing entity.
      *
      * @param entity the entity with the new values
-     * @return {@code null} if the entity was updated, or the given entity
+     * @return @return an empty Optional if the entity was updated, or an Optional with the given entity
      *         if no entity with that id exists
      * @throws IllegalArgumentException              if {@code entity} is null
      * @throws domain.validators.ValidationException if the entity is not valid
      * @throws RepositoryException                   if the data can't be stored
      */
-    E update(E entity);
+    Optional<E> update(E entity);
 }

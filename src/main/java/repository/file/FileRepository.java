@@ -122,7 +122,7 @@ public class FileRepository<ID, E extends Entity<ID>> extends InMemoryRepository
     private Optional<String> loadLine(String line, int lineNumber){
         try{
             E entity = lineToEntity.apply(line);
-            return super.save(entity) != null
+            return super.save(entity).isPresent()
                     ? Optional.of("Line " + lineNumber + ": duplicate entity, ignored")
                     : Optional.empty();
         }catch(ValidationException | RepositoryException | IllegalArgumentException
@@ -139,9 +139,9 @@ public class FileRepository<ID, E extends Entity<ID>> extends InMemoryRepository
      * @throws RepositoryException if the file can't be written
      */
     @Override
-    public E save(E entity) {
-        E result = super.save(entity);
-        if(result == null){
+    public Optional<E> save(E entity) {
+        Optional<E> result = super.save(entity);
+        if(result.isEmpty()){
             writeToFile();
         }
         return result;
@@ -177,9 +177,9 @@ public class FileRepository<ID, E extends Entity<ID>> extends InMemoryRepository
      * @throws RepositoryException if the file can't be written
      */
     @Override
-    public E delete(ID id) {
-        E result = super.delete(id);
-        if(result != null){
+    public Optional<E> delete(ID id) {
+        Optional<E> result = super.delete(id);
+        if(result.isPresent()){
             writeToFile();
         }
         return result;
@@ -192,9 +192,9 @@ public class FileRepository<ID, E extends Entity<ID>> extends InMemoryRepository
      * @throws RepositoryException if the file can't be written
      */
     @Override
-    public E update(E entity) {
-        E result = super.update(entity);
-        if(result == null){
+    public Optional<E> update(E entity) {
+        Optional<E> result = super.update(entity);
+        if(result.isEmpty()){
             writeToFile();
         }
         return result;

@@ -3,10 +3,7 @@ package repository;
 import domain.Entity;
 import domain.validators.Validator;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 /**
@@ -32,8 +29,8 @@ public class InMemoryRepository<ID, E extends Entity<ID>> implements Repository<
 
 
     @Override
-    public E findOne(ID id) {
-        return repo.get(id);
+    public Optional<E> findOne(ID id) {
+        return Optional.ofNullable(repo.get(id));
     }
 
     @Override
@@ -48,16 +45,16 @@ public class InMemoryRepository<ID, E extends Entity<ID>> implements Repository<
      * @throws domain.validators.ValidationException if the entity is not valid
      */
     @Override
-    public E save(E entity) {
+    public Optional<E> save(E entity) {
         if(entity == null){
             throw new IllegalArgumentException("Entity can't be null");
         }
         validator.validate(entity);
         if(repo.containsKey(entity.getId())){
-            return entity; //it already exists
+            return Optional.of(entity); //it already exists
         }
         repo.put(entity.getId(), entity);
-        return null;
+        return Optional.empty();
     }
 
     /**
@@ -66,11 +63,11 @@ public class InMemoryRepository<ID, E extends Entity<ID>> implements Repository<
      * @throws IllegalArgumentException if {@code id} is null
      */
     @Override
-    public E delete(ID id) {
+    public Optional<E> delete(ID id) {
         if(id == null){
             throw new IllegalArgumentException("Id can't be null");
         }
-        return repo.remove(id);
+        return Optional.ofNullable(repo.remove(id));
     }
 
 
@@ -81,16 +78,16 @@ public class InMemoryRepository<ID, E extends Entity<ID>> implements Repository<
      * @throws domain.validators.ValidationException if the entity is not valid
      */
     @Override
-    public E update(E entity) {
+    public Optional<E> update(E entity) {
         if(entity == null){
             throw new IllegalArgumentException("Entity can't be null");
         }
         validator.validate(entity);
-        if(repo.get(entity.getId()) == null){
-            return entity;
+        if(!repo.containsKey(entity.getId())){
+            return Optional.of(entity);
         }
         repo.put(entity.getId(), entity);
-        return null;
+        return Optional.empty();
 
     }
 }
