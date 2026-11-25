@@ -2,11 +2,14 @@ package repository.db;
 
 import domain.Friendship;
 import domain.Pair;
+import domain.User;
 import domain.validators.Validator;
+import repository.FriendsPagingRepository;
 import repository.Repository;
 import repository.RepositoryException;
+import util.paging.Page;
+import util.paging.Pageable;
 
-import java.awt.desktop.PreferencesEvent;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -18,7 +21,7 @@ import java.util.Optional;
  * Repository that stores the friendships in the PostgreSQL table
  * {@code friendships}. The id of a friendship is the pair of user ids.
  */
-public class FriendshipDbRepository implements Repository<Pair, Friendship> {
+public class FriendshipDbRepository implements Repository<Pair, Friendship>, FriendsPagingRepository {
     private Validator<Friendship> validator;
     private final String url;
     private final String user;
@@ -190,4 +193,94 @@ public class FriendshipDbRepository implements Repository<Pair, Friendship> {
             throw new RepositoryException("Error updating the friendships" + e.getMessage(), e);
         }
     }
+
+
+    /**
+     * Counts the friends of a user, using an already open connection.
+     *
+     * @param connection the open connection
+     * @param userId     the id of the user
+     * @return the number of friends
+     * @throws SQLException if the query fails
+     */
+    private int countFriends(Connection connection, Long userId) throws SQLException{
+        String sql = "SELECT COUNT(*) AS countF FROM friendships WHERE id1 = ? OR id2 =?";
+        try(PreparedStatement statement = connection.prepareStatement(sql)){
+            statement.setLong(1, userId);
+            statement.setLong(2, userId);
+            try(ResultSet resultSet = statement.executeQuery()){
+                int totalNumberOfFriends = 0;
+                if(resultSet.next()){
+                    totalNumberOfFriends = resultSet.getInt("countF");
+                }
+                return totalNumberOfFriends;
+            }
+        }
+    }
+
+    /**
+     * Reads the friends of a user for one page, using an already open connection.
+     * A single SELECT joins {@code friendships} with {@code users}, and the
+     * pagination is done in SQL with {@code LIMIT} and {@code OFFSET}.
+     *
+     * @param connection the open connection
+     * @param userId     the id of the user
+     * @param pageable   the requested page and its size
+     * @return the friends on that page, sorted by last name, then by first name
+     * @throws SQLException if the query fails
+     */
+    private List<User> findFriendsOnPage(Connection connection, Long userId, Pageable pageable) throws SQLException{
+        List<User> friends = new ArrayList<>();
+        String sql = "SELECT u.id, u.first_name, u.last_name " +
+                "FROM friendships f " +
+                "JOIN users u ON u.id = CASE WHEN f.id1 = ? THEN f.id2 ELSE f.id1 END "+
+                "WHERE f.id1 = ? OR f.id2 = ? " +
+                "ORDER BY u.last_name, u.first_name, u.id "+
+                "LIMIT ? OFFSET ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)){
+            statement.setLong(1, userId);
+            statement.setLong(2, userId);
+            statement.setLong(3, userId);
+            statement.setInt(4, pageable.getPageSize());
+            statement.setLong(5, (long) pageable.getPageNumber() * pageable.getPageSize());
+            try (ResultSet resultSet = statement.executeQuery()){
+                while(resultSet.next()){
+                    User friend = new User(resultSet.getString("first_name"),
+                            resultSet.getString("last_name"));
+                    friend.setId(resultSet.getLong("id"));
+                    friends.add(friend);
+                }
+            }
+        }
+        return friends;
+    }
+
+
+    /**
+     * Returns one page of the friends of a user, sorted by last name,
+     * then by first name. The pagination is done in SQL.
+     *
+     * @param userId   the id of the user
+     * @param pageable the requested page (number starts from 0) and its size
+     * @return the friends on that page and the total number of friends;
+     *         the list is empty if the user has no friends or the page is after the last one
+     * @throws IllegalArgumentException if {@code userId} or {@code pageable} is null
+     * @throws RepositoryException      if the database can't be read
+     */
+    @Override
+    public Page<User> findFriendsOnPage(Long userId, Pageable pageable){
+        if(userId == null || pageable == null)
+            throw new IllegalArgumentException("userId and pageable can't be null");
+        try (Connection connection = DriverManager.getConnection(url, user, password)){
+            int total = countFriends(connection, userId);
+            List<User> friends = total > 0
+                    ? findFriendsOnPage(connection, userId, pageable)
+                    : new ArrayList<>();
+            return new Page<>(friends, total);
+        }catch (SQLException e){
+            throw new RepositoryException("Error loading the friends page: "+e.getMessage(), e);
+        }
+    }
+
+
 }
