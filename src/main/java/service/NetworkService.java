@@ -4,9 +4,12 @@ import domain.Friendship;
 import domain.Network;
 import domain.Pair;
 import domain.User;
+import repository.PagingRepository;
 import repository.Repository;
+import repository.FriendsPagingRepository;
+import util.paging.Page;
+import util.paging.Pageable;
 
-import javax.swing.plaf.basic.BasicInternalFrameUI;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -262,4 +265,61 @@ public class NetworkService {
     private Optional<User> findUser(Long id){
         return users.findOne(id);
     }
+
+
+    /**
+     * Returns one page of users, ordered by id.
+     *
+     * @param pageNumber the number of the page, starting from 0
+     * @param pageSize   the number of users on a page
+     * @return the users on the page and the total number of users;
+     *         the page is empty if it is after the last one
+     * @throws IllegalArgumentException if {@code pageNumber < 0} or {@code pageSize <= 0}
+     * @throws ServiceException         if the persistence doesn't support pagination
+     */
+    public Page<User> getUsersOnPage(int pageNumber, int pageSize){
+        Pageable pageable = new Pageable(pageNumber, pageSize);
+        if(!(users instanceof PagingRepository<Long, User> pagingUsers)){
+            throw new ServiceException("Pagination is available only for the database");
+        }
+        return pagingUsers.findAllOnPage(pageable);
+    }
+
+
+    /**
+     * Returns one page of the friends of a user, sorted by last name, then by first name.
+     *
+     * @param userId     the id of the user
+     * @param pageNumber the number of the page, starting from 0
+     * @param pageSize   the number of friends on a page
+     * @return the friends on the page and the total number of friends;
+     *         the page is empty if the user has no friends or the page is after the last one
+     * @throws IllegalArgumentException if {@code pageNumber < 0} or {@code pageSize <= 0}
+     * @throws ServiceException         if the user doesn't exist or pagination is not supported
+     */
+    public Page<User> getFriendsOnPage(Long userId, int pageNumber, int pageSize){
+        Pageable pageable = new Pageable(pageNumber, pageSize);
+        if(!(friendships instanceof FriendsPagingRepository pagingFriends)){
+            throw new ServiceException("Pagination is available only for the database");
+        }
+        verifyUser(userId);
+        return pagingFriends.findFriendsOnPage(userId, pageable);
+    }
+
+    /**
+     * Computes the number of pages needed for a number of elements.
+     *
+     * @param totalElements the total number of elements
+     * @param pageSize      the number of elements on a page
+     * @return the number of pages (0 if there are no elements)
+     * @throws IllegalArgumentException if {@code pageSize <= 0}
+     */
+    public int numberOfPages(int totalElements, int pageSize){
+        if(pageSize <= 0){
+            throw new IllegalArgumentException("Page size must be positive");
+        }
+        return (totalElements + pageSize - 1) / pageSize;
+    }
+
+
 }
