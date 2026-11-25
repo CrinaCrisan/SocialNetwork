@@ -7,11 +7,13 @@ import domain.validators.ValidationException;
 import repository.RepositoryException;
 import service.NetworkService;
 import service.ServiceException;
+import util.paging.Page;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
 
 /**
@@ -20,14 +22,21 @@ import java.util.function.Predicate;
 public class ConsoleUI {
     private final NetworkService service;
     private final Scanner scanner = new Scanner(System.in);
+    private final int pageSize;
 
     /**
      * Creates the interface.
      *
-     * @param service the service used to run the operations
+     * @param service  the service used to run the operations
+     * @param pageSize the number of elements shown on a page
+     * @throws IllegalArgumentException if {@code pageSize <= 0}
      */
-    public ConsoleUI(NetworkService service) {
+    public ConsoleUI(NetworkService service, int pageSize) {
+        if(pageSize <= 0){
+            throw new IllegalArgumentException("Page size must be positive");
+        }
         this.service = service;
+        this.pageSize = pageSize;
     }
 
     /**
@@ -57,6 +66,8 @@ public class ConsoleUI {
                     case "11" : searchByLastNameOrFewFriends(); break;
                     case "12": updateUser(); break;
                     case "13": updateFriendship(); break;
+                    case "14": printUsersPaged(); break;
+                    case "15": printFriendshipsPaged(); break;
                     default : System.out.println("Invalid option");
                 }
             }catch (ValidationException e){
@@ -67,10 +78,13 @@ public class ConsoleUI {
                 System.out.println("Error repo: " + e.getMessage());
             }catch(NumberFormatException e){
                 System.out.println("Write a number");
+            }catch (IllegalArgumentException e){
+                System.out.println("Invalid argument: "+e.getMessage());
             }
 
         }
     }
+
 
     /** Prints the menu options. */
     public void printMenu(){
@@ -87,6 +101,8 @@ public class ConsoleUI {
         System.out.println("11. Search users by last name or with less than N friends");
         System.out.println("12. Update user");
         System.out.println("13. Update friendship");
+        System.out.println("14. Users, page by page (database only)");
+        System.out.println("15. Friends of a user, page by page (database only)");
         System.out.println("0. Exit");
         System.out.print("Option: ");
     }
@@ -210,6 +226,11 @@ public class ConsoleUI {
     }
 
 
+    /**
+     * Reads two ids and a new date, then updates the date of their friendship.
+     *
+     * @throws java.time.format.DateTimeParseException if the date has a wrong format
+     */
     public void updateFriendship(){
         Long id1 = readNumber("Id1: ");
         Long id2 = readNumber("Id2: ");
@@ -218,4 +239,70 @@ public class ConsoleUI {
         Friendship f = service.updateFriendship(id1, id2, date);
         System.out.println("Updated: "+f);
     }
+
+    /** Shows the users page by page, with navigation. */
+    private void printUsersPaged() {
+        browse("Users: ", pageNumber -> service.getUsersOnPage(pageNumber,  pageSize));
+    }
+
+    /** Reads an id and shows the friends of that user page by page, with navigation. */
+    private void printFriendshipsPaged() {
+        Long id = readNumber("Id: ");
+        browse("Friends: ", pageNumber -> service.getFriendsOnPage(id, pageNumber,  pageSize));
+    }
+
+
+    /**
+     * Shows a list page by page. The user moves with {@code n} (next),
+     * {@code p} (previous) or {@code q} (quit). The page is loaded again at
+     * every step, so the number of pages is always up to date.
+     *
+     * @param title      the text printed above the elements
+     * @param pageLoader returns the page with the given number (starting from 0)
+     */
+    private void browse(String title, IntFunction<Page<User>> pageLoader){
+        int pageNumber = 0;
+        int pages = 1;
+        boolean show = true;
+        while(true){
+            if(show) {
+                Page<User> page = pageLoader.apply(pageNumber);
+                int total = page.getTotalNumberOfElements();
+                pages = Math.max(1, service.numberOfPages(total, pageSize));
+
+                System.out.println(title);
+                if (total == 0)
+                    System.out.println("(nothing to show)");
+                else
+                    page.getElementsOnPage().forEach(System.out::println);
+                System.out.println("Page " + (pageNumber + 1) + " of " + pages);
+            }
+            show = true;
+            System.out.print("[n] next, [p] previous, [q] quit: ");
+            String command = scanner.hasNextLine() ? scanner.nextLine().trim().toLowerCase() : "q";
+            switch (command){
+                case "n":
+                    if(pageNumber + 1 < pages) pageNumber++;
+                    else{
+                        System.out.println("This is the last page");
+                        show = false;
+                    }
+                    break;
+                case "p":
+                    if(pageNumber > 0) pageNumber--;
+                    else {
+                        System.out.println("This is the first page");
+                        show = false;
+                    }
+                    break;
+                case "q":
+                    return;
+                default:
+                    System.out.println("Invalid command");
+                    show = false;
+            }
+        }
+    }
+
+
 }

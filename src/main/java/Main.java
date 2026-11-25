@@ -51,7 +51,8 @@ public class Main {
                     .forEach(warning -> System.out.println("Warning: " + warning));
             NetworkService service = new NetworkService(userRepository, friendshipRepository);
 
-            ConsoleUI ui = new ConsoleUI(service);
+            int pageSize = Integer.parseInt(factory.property("page.size"));
+            ConsoleUI ui = new ConsoleUI(service, pageSize);
             ui.run();
         } catch (RepositoryException | ServiceException | UnsupportedOperationException e) {
             System.out.println("App can't start: " + e.getMessage());
