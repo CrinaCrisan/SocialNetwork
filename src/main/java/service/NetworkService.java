@@ -7,6 +7,7 @@ import domain.User;
 import repository.PagingRepository;
 import repository.Repository;
 import repository.FriendsPagingRepository;
+import util.observer.Observable;
 import util.paging.Page;
 import util.paging.Pageable;
 
@@ -20,7 +21,7 @@ import java.util.stream.Collectors;
  * Application logic of the social network: manages users and friendships
  * and delegates the community computations to {@link Network}.
  */
-public class NetworkService {
+public class NetworkService extends Observable {
     private final Repository<Long, User> users;
     private final Repository<Pair, Friendship> friendships;
 
@@ -48,6 +49,7 @@ public class NetworkService {
         User u = new User(firstName, lastName);
         u.setId(newId());
         users.save(u);
+        notifyObservers();
         return u;
     }
 
@@ -66,6 +68,7 @@ public class NetworkService {
                 .collect(Collectors.toList());
         friendshipsToDelete.forEach(friendships::delete);
         users.delete(id);
+        notifyObservers();
         return user;
     }
 
@@ -87,6 +90,7 @@ public class NetworkService {
         if(users.update(updated).isPresent()){
             throw new ServiceException("User doesn't exist");
         }
+        notifyObservers();
         return updated;
     }
 
@@ -148,6 +152,7 @@ public class NetworkService {
         if (friendships.save(f).isPresent()) {
             throw new ServiceException("They are already friends");
         }
+        notifyObservers();
     }
 
     /**
@@ -160,6 +165,7 @@ public class NetworkService {
     public void removeFriendship(Long id1, Long id2) {
         friendships.delete(Friendship.createId(id1, id2))
                 .orElseThrow(() -> new ServiceException("They are not friends"));
+        notifyObservers();
     }
 
 
@@ -183,12 +189,9 @@ public class NetworkService {
         if(friendships.update(updated).isPresent()){
             throw new ServiceException("They are not friends");
         }
+        notifyObservers();
         return updated;
     }
-
-
-
-
 
 
     /**
@@ -321,5 +324,27 @@ public class NetworkService {
         return (totalElements + pageSize - 1) / pageSize;
     }
 
+
+    /**
+     * Checks if two users are friends.
+     *
+     * @param id1 the id of the first user
+     * @param id2 the id of the second user
+     * @return {@code true} if there is a friendship between them
+     */
+    public boolean areFriends(Long id1, Long id2){
+        return friendships.findOne(Friendship.createId(id1, id2)).isPresent();
+    }
+
+    /**
+     * Returns a user by id.
+     *
+     * @param id the id of the user
+     * @return the user
+     * @throws ServiceException if the user doesn't exist
+     */
+    public User getUser(Long id){
+        return verifyUser(id);
+    }
 
 }
