@@ -1,13 +1,11 @@
 package repository.factory;
 
-import domain.Entity;
-import domain.Friendship;
-import domain.Pair;
-import domain.User;
+import domain.*;
 import domain.validators.Validator;
 import repository.InMemoryRepository;
 import repository.Repository;
 import repository.RepositoryException;
+import repository.db.FriendRequestDbRepository;
 import repository.db.FriendshipDbRepository;
 import repository.db.UserDbRepository;
 import repository.file.FileRepository;
@@ -113,6 +111,21 @@ public class RepositoryFactory {
      */
     public Repository<Pair, Friendship> createFriendshipRepository(Validator<Friendship> validator){
         return friendshipCreators.get(type).apply(validator);
+    }
+
+
+    /**
+     * Creates the repository of friend requests. Requests are stored only in the database.
+     *
+     * @param validator the validator used by the repository
+     * @return the repository of friend requests
+     * @throws RepositoryException if the type is not DATABASE or a property is missing
+     */
+    public Repository<Long, FriendRequest> createFriendRequestRepository(Validator<FriendRequest> validator){
+        if(type != RepositoryType.DATABASE)
+            throw new RepositoryException("Friend requests need repository.type=DATABASE");
+        return new FriendRequestDbRepository(validator, property("db.url"),
+                property("db.user"), property("db.password"));
     }
 
 
