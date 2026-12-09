@@ -13,10 +13,20 @@ CREATE TABLE IF NOT EXISTS friendships (
                                            CHECK (id1 < id2)
 );
 
+
+CREATE TABLE IF NOT EXISTS friend_requests(
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    from_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    to_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status VARCHAR(20) NOT NULL,
+    date TIMESTAMP NOT NULL
+);
+
 INSERT INTO users (first_name, last_name)
 SELECT v.first_name, v.last_name
 FROM (VALUES ('Ana', 'Pop'), ('Mihai', 'Ionescu'), ('Ioana', 'Marin'),
-             ('Ion', 'Pop'), ('Irina', 'Pop'), ('Dan', 'Matei')) AS v(first_name, last_name)
+             ('Ion', 'Pop'), ('Irina', 'Pop'), ('Dan', 'Matei'),
+             ('Gabriel', 'Ivascu'), ('Maria', 'Harabagiu')) AS v(first_name, last_name)
 WHERE NOT EXISTS (SELECT 1 FROM users u
                   WHERE u.first_name = v.first_name AND u.last_name = v.last_name);
 
@@ -35,5 +45,6 @@ ON CONFLICT (id1, id2) DO NOTHING;
 
 SELECT * FROM users ORDER BY id;
 SELECT * FROM friendships ORDER BY id1, id2;
+SELECT * FROM friend_requests;
 
 TRUNCATE users RESTART IDENTITY CASCADE;
