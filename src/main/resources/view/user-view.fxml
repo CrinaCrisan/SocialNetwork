@@ -10,10 +10,13 @@
             prefWidth="700" prefHeight="450">
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
     <top>
-        <HBox spacing="10"> alignment="CENTER_LEFT">
+        <HBox spacing="10" alignment="CENTER_LEFT">
             <padding><Insets bottom="16"/></padding>
                 <Label text="Users" styleClass="title"/>
                 <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="friendsButton" text="Friends &amp; requests" onAction="#onFriends"/>
+                <Button text="Add user" styleClass="primary" onAction="#onAdd" />
+                <Button fx:id="updateButton" text="Update" onAction="#onUpdate"/>
                 <Button fx:id="deleteButton" text="Delete" styleClass="danger" onAction="#onDelete"/>
         </HBox>
     </top>
