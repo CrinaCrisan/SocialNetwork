@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.ReportsController"
+            stylesheets="@style.css"
+            prefWidth="900" prefHeight="550">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+    <top>
+        <Label fx:id="titleLabel" styleClass="title">
+            <padding><Insets bottom="16"/></padding>
+        </Label>
+    </top>
+    <center>
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE">
+            <Tab text="History">
+                <Label text="R1 comes here" styleClass="muted"/>
+            </Tab>
+            <Tab text="Top users">
+                <Label text="R2 comes here" styleClass="muted"/>
+            </Tab>
+            <Tab text="Suggestions">
+                <Label text="R3 comes here" styleClass="muted"/>
+            </Tab>
+            <Tab text="Statistics">
+                <Label text="R4 comes here" styleClass="muted"/>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>
