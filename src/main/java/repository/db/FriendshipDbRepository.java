@@ -4,7 +4,9 @@ import domain.Friendship;
 import domain.Pair;
 import domain.User;
 import domain.validators.Validator;
+import org.postgresql.core.SqlCommand;
 import repository.FriendsPagingRepository;
+import repository.FriendshipReportRepository;
 import repository.Repository;
 import repository.RepositoryException;
 import util.paging.Page;
@@ -13,15 +15,18 @@ import util.paging.Pageable;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 
 /**
  * Repository that stores the friendships in the PostgreSQL table
  * {@code friendships}. The id of a friendship is the pair of user ids.
  */
-public class FriendshipDbRepository implements Repository<Pair, Friendship>, FriendsPagingRepository {
+public class FriendshipDbRepository implements Repository<Pair, Friendship>, FriendsPagingRepository, FriendshipReportRepository {
     private Validator<Friendship> validator;
     private final String url;
     private final String user;
@@ -283,4 +288,92 @@ public class FriendshipDbRepository implements Repository<Pair, Friendship>, Fri
     }
 
 
+    @Override
+    public List<Friendship> findByUserAndPeriod(Long userId, LocalDateTime from, LocalDateTime to) {
+        if(userId == null || from == null || to == null){
+            throw new IllegalArgumentException("arguments can't be null");
+        }
+        List<Friendship> result = new ArrayList<>();
+        String sql = "SELECT id1, id2, friends_from FROM friendships " +
+            "WHERE (id1 = ? OR id2 = ?)  AND friends_from >= ? AND friends_from < ?";
+        try(Connection connection = DriverManager.getConnection(url, user, password);
+            PreparedStatement statement = connection.prepareStatement(sql)){
+            statement.setLong(1, userId);
+            statement.setLong(2, userId);
+            statement.setTimestamp(3, Timestamp.valueOf(from));
+            statement.setTimestamp(4, Timestamp.valueOf(to));
+            try(ResultSet resultSet = statement.executeQuery()){
+                while(resultSet.next()){
+                    result.add(fromRow(resultSet));
+                }
+            }
+            return result;
+        }catch(SQLException e){
+            throw new RepositoryException("Error loading the friendships of the period: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public List<Pair> findAllPairs() {
+        List<Pair> pairs = new ArrayList<>();
+        String sql = "SELECT id1, id2 FROM friendships";
+        try(Connection connection = DriverManager.getConnection(url, user, password);
+            PreparedStatement statement = connection.prepareStatement(sql);
+            ResultSet resultSet = statement.executeQuery()){
+            while(resultSet.next()){
+                pairs.add(new Pair(resultSet.getLong("id1"), resultSet.getLong("id2")));
+            }
+            return pairs;
+        }catch (SQLException e){
+            throw new RepositoryException("Error loading the friendship pairs: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public List<Pair> findPairsInvolving(Collection<Long> userIds) {
+        if(userIds == null){
+            throw new IllegalArgumentException("userIds can't be null");
+        }
+        if(userIds.isEmpty()){
+            return new ArrayList<>();
+        }
+        List<Pair> pairs = new ArrayList<>();
+        String sql = "SELECT id1, id2 FROM friendships WHERE id1 = ANY(?) OR id2 = ANY(?)";
+        try(Connection connection = DriverManager.getConnection(url, user, password);
+            PreparedStatement statement = connection.prepareStatement(sql)){
+            Array ids = connection.createArrayOf("bigint", userIds.toArray());
+            statement.setArray(1, ids);
+            statement.setArray(2, ids);
+            try(ResultSet resultSet = statement.executeQuery()){
+                while(resultSet.next()){
+                    pairs.add(new Pair(resultSet.getLong("id1"), resultSet.getLong("id2")));
+                }
+            }
+            return pairs;
+        }catch(SQLException e){
+            throw new RepositoryException("Error loading the friendships of the users: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public List<LocalDateTime> findDatesByUser(Long userId) {
+        if(userId == null){
+            throw new IllegalArgumentException("userId can't be null");
+        }
+        List<LocalDateTime> dates = new ArrayList<>();
+        String sql = "SELECT friends_from FROM friendships WHERE id1 = ? OR id2 = ?";
+        try(Connection connection = DriverManager.getConnection(url, user, password);
+            PreparedStatement statement = connection.prepareStatement(sql)){
+            statement.setLong(1, userId);
+            statement.setLong(2, userId);
+            try(ResultSet resultSet = statement.executeQuery()){
+                while(resultSet.next()){
+                    dates.add(resultSet.getTimestamp("friends_from").toLocalDateTime());
+                }
+            }
+            return dates;
+        }catch (SQLException e){
+            throw new RepositoryException("Error loading the friendship dates: " + e.getMessage(), e);
+        }
+    }
 }
