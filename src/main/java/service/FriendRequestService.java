@@ -45,6 +45,9 @@ public class FriendRequestService extends Observable {
      * @throws domain.validators.ValidationException if the request is invalid (e.g. sent to himself)
      */
     public FriendRequest sendRequest(Long fromId, Long toId){
+        if (fromId != null && fromId.equals(toId)) {
+            throw new ServiceException("You can't send a request to yourself");
+        }
         verifyUser(fromId);
         verifyUser(toId);
         if(networkService.areFriends(fromId, toId)){
