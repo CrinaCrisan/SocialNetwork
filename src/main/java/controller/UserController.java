@@ -15,6 +15,7 @@ import javafx.stage.Stage;
 import repository.RepositoryException;
 import service.FriendRequestService;
 import service.NetworkService;
+import service.ReportService;
 import service.ServiceException;
 import util.observer.Observer;
 import util.paging.Page;
@@ -39,12 +40,14 @@ public class UserController implements Observer {
     @FXML private Button previousButton;
     @FXML private Button nextButton;
     @FXML private Label pageLabel;
+    @FXML private Button reportsButton;
 
     private NetworkService networkService;
     private FriendRequestService requestService;
     private int pageSize;
     private int pageNumber = 0;
     private int totalPages = 1;
+    private ReportService reportService;
 
     /**
      * Connects the controller to the services, registers it as an observer
@@ -52,11 +55,13 @@ public class UserController implements Observer {
      *
      * @param networkService the service of users and friendships
      * @param requestService the service of friend requests
+     * @param reportService the service of reports
      * @param pageSize       the number of users on a page
      */
-    public void setServices(NetworkService networkService, FriendRequestService requestService, int pageSize){
+    public void setServices(NetworkService networkService, FriendRequestService requestService, ReportService reportService, int pageSize){
         this.networkService = networkService;
         this.requestService = requestService;
+        this.reportService = reportService;
         this.pageSize = pageSize;
         networkService.addObserver(this);
         requestService.addObserver(this);
@@ -72,6 +77,7 @@ public class UserController implements Observer {
         deleteButton.disableProperty().bind(noSelection);
         updateButton.disableProperty().bind(noSelection);
         friendsButton.disableProperty().bind(noSelection);
+        reportsButton.disableProperty().bind(noSelection);
     }
 
     /**
@@ -185,6 +191,27 @@ public class UserController implements Observer {
             dialog.showAndWait();
         }catch (IOException e) {
             MessageAlert.showError(userTable, "Error", "Cannot open the window: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onReports(){
+        User selected = userTable.getSelectionModel().getSelectedItem();
+        if(selected==null)
+            return;
+        try{
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/reports-view.fxml"));
+            Stage dialog = new Stage();
+            dialog.setScene(new Scene(loader.load()));
+            ReportsController controller = loader.getController();
+            controller.setData(reportService, selected);
+            dialog.initOwner((Stage) userTable.getScene().getWindow());
+            dialog.initModality(Modality.WINDOW_MODAL);
+            dialog.initModality(Modality.WINDOW_MODAL);
+            dialog.setTitle("Reports");
+            dialog.showAndWait();
+        }catch (IOException e){
+            MessageAlert.showError(userTable, "Error", "Cannot open the window: " + e);
         }
     }
 }

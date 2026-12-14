@@ -94,3 +94,57 @@
 .dialog-pane .header-panel { -fx-background-color: -surface; }
 .dialog-pane .header-panel .label { -fx-font-size: 15px; -fx-font-weight: bold; }
 .dialog-pane > .content.label { -fx-text-fill: -text; }
+
+/* Tabs */
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: -surface-alt; }
+.tab-pane .tab {
+    -fx-background-color: -surface;
+    -fx-background-radius: 6 6 0 0;
+    -fx-padding: 6 14;
+}
+.tab-pane .tab:hover { -fx-background-color: #353543; }
+.tab-pane .tab:selected { -fx-background-color: -accent; }
+.tab-pane .tab .tab-label { -fx-text-fill: -muted; }
+.tab-pane .tab:selected .tab-label { -fx-text-fill: white; -fx-font-weight: bold; }
+.tab-pane > .tab-content-area { -fx-background-color: -bg; -fx-padding: 16 0 0 0; }
+
+/* Date picker */
+.date-picker .text-field {
+    -fx-background-color: -surface;
+    -fx-text-fill: -text;
+    -fx-prompt-text-fill: -muted;
+    -fx-border-color: -border;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+.date-picker .arrow-button { -fx-background-color: -surface; }
+.date-picker .arrow-button .arrow { -fx-background-color: -muted; }
+.date-picker-popup { -fx-background-color: -surface; -fx-border-color: -border; }
+.date-picker-popup .month-year-pane { -fx-background-color: -surface-alt; }
+.date-picker-popup .label { -fx-text-fill: -text; }
+.date-picker-popup .day-cell { -fx-background-color: -surface; -fx-text-fill: -text; }
+.date-picker-popup .day-cell:hover { -fx-background-color: #353543; }
+.date-picker-popup .day-cell:selected { -fx-background-color: -accent; -fx-text-fill: white; }
+.date-picker-popup .day-cell:today { -fx-border-color: -accent; }
+
+/* Spinner */
+.spinner .text-field {
+    -fx-background-color: -surface;
+    -fx-text-fill: -text;
+    -fx-border-color: -border;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+.spinner .increment-arrow-button, .spinner .decrement-arrow-button { -fx-background-color: -surface; }
+.spinner .increment-arrow, .spinner .decrement-arrow { -fx-background-color: -muted; }
+
+/* Charts */
+.chart-title { -fx-text-fill: -text; -fx-font-size: 15px; -fx-font-weight: bold; }
+.chart-pie-label { -fx-text-fill: -text; }
+.chart-legend { -fx-background-color: -surface; -fx-background-radius: 6; }
+.chart-legend-item { -fx-text-fill: -text; }
+.axis { -fx-tick-label-fill: -muted; }
+.axis-label { -fx-text-fill: -muted; }
+.chart-plot-background { -fx-background-color: transparent; }
+.chart-vertical-grid-lines, .chart-horizontal-grid-lines { -fx-stroke: -border; }
+.default-color0.chart-bar { -fx-bar-fill: -accent; }

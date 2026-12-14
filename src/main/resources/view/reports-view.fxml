@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             fx:controller="controller.ReportsController"
@@ -17,16 +18,70 @@
     <center>
         <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE">
             <Tab text="History">
-                <Label text="R1 comes here" styleClass="muted"/>
+                <VBox spacing="12">
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="From" styleClass="muted"/>
+                        <DatePicker fx:id="fromPicker"/>
+                        <Label text="To" styleClass="muted"/>
+                        <DatePicker fx:id="toPicker"/>
+                    </HBox>
+                    <TableView fx:id="historyTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn sortable="false" fx:id="historyDateColumn" text="DATE"/>
+                            <TableColumn sortable="false" fx:id="historyTypeColumn" text="TYPE"/>
+                            <TableColumn sortable="false" fx:id="historyUserColumn" text="USER"/>
+                            <TableColumn sortable="false" fx:id="historyStatusColumn" text="STATUS"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
             </Tab>
             <Tab text="Top users">
-                <Label text="R2 comes here" styleClass="muted"/>
+                <VBox spacing="12">
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="Top" styleClass="muted"/>
+                        <Spinner fx:id="topSpinner" editable="true" prefWidth="90"/>
+                        <Label text="users by number of friends" styleClass="muted"/>
+                    </HBox>
+                    <TableView fx:id="topTable" VBox.vgrow="ALWAYS">
+                        <placeholder><Label text="No friendships yet"/></placeholder>
+                        <columns>
+                            <TableColumn sortable="false" fx:id="topRankColumn" text="RANK" maxWidth="80"/>
+                            <TableColumn sortable="false" fx:id="topUserColumn" text="USER"/>
+                            <TableColumn sortable="false" fx:id="topFriendsColumn" text="FRIENDS"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
             </Tab>
             <Tab text="Suggestions">
-                <Label text="R3 comes here" styleClass="muted"/>
+                <VBox spacing="12">
+                    <Label text="People you may know, ordered by common friends" styleClass="muted"/>
+                    <TableView fx:id="suggestionsTable" VBox.vgrow="ALWAYS">
+                        <placeholder><Label text="No suggestions"/></placeholder>
+                        <columns>
+                            <TableColumn sortable="false" fx:id="suggestionUserColumn" text="USER"/>
+                            <TableColumn sortable="false" fx:id="suggestionCommonColumn" text="COMMON FRIENDS" maxWidth="200"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
             </Tab>
-            <Tab text="Statistics">
-                <Label text="R4 comes here" styleClass="muted"/>
+            <Tab fx:id="statsTab" text="Statistics">
+                <HBox spacing="20">
+                    <PieChart fx:id="statusChart" title="Requests by status" animated="false" HBox.hgrow="ALWAYS"/>
+                    <BarChart fx:id="monthChart" title="New friendships per month" animated="false"
+                              legendVisible="false" HBox.hgrow="ALWAYS">
+                        <xAxis><CategoryAxis/></xAxis>
+                        <yAxis><NumberAxis minorTickVisible="false"/></yAxis>
+                    </BarChart>
+                </HBox>
             </Tab>
         </TabPane>
     </center>

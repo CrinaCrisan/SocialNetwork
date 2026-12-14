@@ -11,6 +11,8 @@ import repository.RepositoryException;
 import repository.factory.RepositoryFactory;
 import service.FriendRequestService;
 import service.NetworkService;
+import service.ReportService;
+import service.ServiceException;
 
 import javax.swing.*;
 import java.io.IOException;
@@ -46,16 +48,17 @@ public class StartApplication extends Application {
             NetworkService networkService = new NetworkService(users, friendships);
             FriendRequestService friendRequestService =
                     new FriendRequestService(requests, users, networkService);
+            ReportService reportService = new ReportService(users, friendships, requests);
             int pageSize = Integer.parseInt(factory.property("page.size"));
 
             FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource("/view/user-view.fxml"));
             stage.setScene(new Scene(loader.load()));
             UserController controller = loader.getController();
-            controller.setServices(networkService, friendRequestService, pageSize);
+            controller.setServices(networkService, friendRequestService, reportService, pageSize);
             stage.setTitle("Social Network");
             stage.show();
 
-        }catch (RepositoryException | IllegalArgumentException | IOException e){
+        }catch (RepositoryException | ServiceException | IllegalArgumentException | IOException e){
             MessageAlert.showError(null, "App can't start", e.getMessage());
         }
     }
